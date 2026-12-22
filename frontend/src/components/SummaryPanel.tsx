@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { ApiError, streamText, videoPayload, type StyleInfo, type VideoData } from "../lib/api";
 import type { Settings } from "../lib/storage";
-import { downloadFile, slugify } from "../lib/format";
+import { downloadFile, readingTime, slugify } from "../lib/format";
 import { Markdown } from "./Markdown";
 import { IconButton, Pill, useCopy, useToast } from "./ui";
 
@@ -45,9 +45,11 @@ type Props = {
   settings: Settings;
   cached: Record<string, string>;
   onSave: (style: string, text: string) => void;
+  /** Reports the text currently on screen (drives the key-moments timeline). */
+  onActiveText?: (text: string) => void;
 };
 
-export function SummaryPanel({ video, styles, settings, cached, onSave }: Props) {
+export function SummaryPanel({ video, styles, settings, cached, onSave, onActiveText }: Props) {
   const [style, setStyle] = useState("takeaways");
   const [texts, setTexts] = useState<Record<string, string>>(cached);
   const [busy, setBusy] = useState<Record<string, boolean>>({});
@@ -121,6 +123,7 @@ export function SummaryPanel({ video, styles, settings, cached, onSave }: Props)
   };
 
   const text = texts[style] ?? "";
+  useEffect(() => onActiveText?.(text), [text, onActiveText]);
   const isBusy = !!busy[style];
   const error = errors[style];
   const label = styles.find((s) => s.id === style)?.label ?? "Summary";
@@ -139,7 +142,7 @@ export function SummaryPanel({ video, styles, settings, cached, onSave }: Props)
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="no-scrollbar flex shrink-0 gap-2 overflow-x-auto px-4 py-3">
+      <div className="no-scrollbar fade-x flex shrink-0 gap-2 overflow-x-auto px-4 py-3">
         {styles.map((s) => {
           const I = ICONS[s.id] ?? Sparkles;
           return (
@@ -192,11 +195,20 @@ export function SummaryPanel({ video, styles, settings, cached, onSave }: Props)
           </div>
         )}
 
-        {text && <Markdown streaming={isBusy}>{text}</Markdown>}
+        {text && (
+          <>
+            <p className="mb-3 flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
+              <Icon className="size-3.5" /> {label}
+              <span aria-hidden>·</span>
+              {isBusy ? "Writing…" : readingTime(text)}
+            </p>
+            <Markdown streaming={isBusy}>{text}</Markdown>
+          </>
+        )}
       </div>
 
       {text && (
-        <div className="flex shrink-0 items-center gap-1 border-t border-zinc-200 px-3 pt-1.5 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] dark:border-ink-700 lg:pb-1.5">
+        <div className="flex shrink-0 items-center gap-1 border-t border-zinc-200 px-3 py-1.5 dark:border-ink-700">
           {isBusy ? (
             <button
               onClick={() => stop(style)}

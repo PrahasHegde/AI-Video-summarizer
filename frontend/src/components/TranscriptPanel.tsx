@@ -79,6 +79,7 @@ export function TranscriptPanel({ video, transcribing = false }: { video: VideoD
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search transcript"
+            data-transcript-search
             enterKeyHint="search"
             className="min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-zinc-400 sm:text-sm"
           />

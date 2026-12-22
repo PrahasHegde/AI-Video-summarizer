@@ -19,9 +19,13 @@ type Props = {
   settings: Settings;
   initial: ChatMessage[];
   onSave: (messages: ChatMessage[]) => void;
+  onInputFocus?: () => void;
+  onInputBlur?: () => void;
 };
 
-export function ChatPanel({ video, settings, initial, onSave }: Props) {
+const FOLLOW_UPS = ["Tell me more", "Give me an example", "Explain it more simply", "Where is this in the video?"];
+
+export function ChatPanel({ video, settings, initial, onSave, onInputFocus, onInputBlur }: Props) {
   const [messages, setMessages] = useState<ChatMessage[]>(initial);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -59,6 +63,8 @@ export function ChatPanel({ video, settings, initial, onSave }: Props) {
     setMessages([...history, { role: "assistant", content: "" }]);
     setInput("");
     setBusy(true);
+    // On touch devices, close the keyboard so the answer (and the tab bar) are visible.
+    if (!matchMedia("(pointer: fine)").matches) inputRef.current?.blur();
     stick.current = true;
     const c = new AbortController();
     ctrl.current = c;
@@ -206,6 +212,24 @@ export function ChatPanel({ video, settings, initial, onSave }: Props) {
                       <IconButton label="Copy answer" onClick={() => copy(m.content)} className="size-8">
                         <Copy className="size-4" />
                       </IconButton>
+                      {last && (
+                        <IconButton label="Regenerate answer" onClick={retry} className="size-8">
+                          <RotateCcw className="size-4" />
+                        </IconButton>
+                      )}
+                    </div>
+                  )}
+                  {last && m.content && !busy && (
+                    <div className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4">
+                      {FOLLOW_UPS.map((f) => (
+                        <button
+                          key={f}
+                          onClick={() => send(f)}
+                          className="shrink-0 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-zinc-600 ring-1 ring-zinc-200 transition hover:bg-zinc-100 active:scale-95 dark:bg-ink-850 dark:text-zinc-300 dark:ring-ink-700 dark:hover:bg-ink-800"
+                        >
+                          {f}
+                        </button>
+                      ))}
                     </div>
                   )}
                 </div>
@@ -217,7 +241,7 @@ export function ChatPanel({ video, settings, initial, onSave }: Props) {
 
       <form
         onSubmit={onSubmit}
-        className="shrink-0 border-t border-zinc-200 bg-zinc-50/95 px-3 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] backdrop-blur dark:border-ink-700 dark:bg-ink-950/95 lg:bg-transparent lg:pb-3 lg:dark:bg-transparent"
+        className="shrink-0 border-t border-zinc-200 bg-zinc-50/95 px-3 py-3 backdrop-blur dark:border-ink-700 dark:bg-ink-950/95 lg:bg-transparent lg:dark:bg-transparent"
       >
         <div className="flex items-end gap-2 rounded-3xl bg-white p-1.5 pl-4 ring-1 ring-zinc-200 transition focus-within:ring-2 focus-within:ring-brand-500/60 dark:bg-ink-900 dark:ring-ink-700">
           <textarea
@@ -225,6 +249,8 @@ export function ChatPanel({ video, settings, initial, onSave }: Props) {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={onKeyDown}
+            onFocus={onInputFocus}
+            onBlur={onInputBlur}
             rows={1}
             placeholder="Ask about this video…"
             aria-label="Your question"
@@ -244,6 +270,9 @@ export function ChatPanel({ video, settings, initial, onSave }: Props) {
             <button
               type="submit"
               aria-label="Send"
+              // Keep focus in the textarea: on phones a blur would close the keyboard and shift the
+              // layout mid-tap, so the tap would miss the button.
+              onPointerDown={(e) => e.preventDefault()}
               disabled={!input.trim()}
               className="brand-gradient flex size-10 shrink-0 items-center justify-center rounded-full text-white transition active:scale-95 disabled:opacity-40"
             >

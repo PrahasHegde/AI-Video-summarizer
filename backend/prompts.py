@@ -5,7 +5,7 @@ from __future__ import annotations
 TIMESTAMP_RULE = (
     "The transcript is split into blocks that start with a timestamp like [12:34]. "
     "When you refer to a specific moment, cite it with the timestamp in square brackets "
-    "exactly in that format, e.g. [4:05] or [1:02:10]. Only cite timestamps that appear "
+    "exactly in that format, e.g. [4:05] or [1:02:10], one timestamp per pair of brackets. Only cite timestamps that appear "
     "in the transcript. Never invent facts that are not in the transcript."
 )
 

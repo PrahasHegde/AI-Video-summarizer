@@ -57,6 +57,8 @@ It's a mobile-first web app you can add to your phone's home screen, and it depl
 |---|---|
 | **Six summary styles** | Key takeaways, Chapters, Deep dive, ELI5, Study notes with a self-quiz, and Action items |
 | **Clickable timestamps** | Every `[4:05]` the AI cites becomes a chip that seeks the embedded player |
+| **Key-moments timeline** | A seek bar under the player with a marker for every moment the summary cites |
+| **Instant start** | The player opens the moment you paste a link; the transcript loads in the background |
 | **Chat with the video** | Answers stream in, are grounded in the transcript, and cite their sources; suggested questions to get started |
 | **Interactive transcript** | Full-text search with highlighting, follows playback, click any line to jump |
 | **Works without captions** | When captions are missing or blocked, Gemini watches the video and streams a timestamped transcript |
@@ -64,9 +66,11 @@ It's a mobile-first web app you can add to your phone's home screen, and it depl
 | **History on the device** | Recent videos, summaries, chats and AI transcripts are saved locally, so reopening a video is instant |
 | **Export and share** | Copy, download as Markdown, or use the native share sheet |
 | **Installable PWA** | Home-screen install, offline app shell, and an Android share target ("Share → VidSum" from the YouTube app) |
-| **Resilient AI** | Automatic model fallback, a cooldown for overloaded models, and timeouts |
+| **Resilient AI** | Automatic model fallback (even mid-answer), a cooldown for overloaded models, and timeouts |
 | **Private deployments** | An optional access code protects your API key on a public URL |
-| **Polished UI** | Dark and light themes, safe areas for notched phones, a keyboard-aware chat, and accessible controls |
+| **Native-feeling mobile UX** | Bottom tab bar, collapsible mini-player that keeps playing, and a keyboard-aware chat |
+| **Keyboard shortcuts** | `K` play/pause, `J`/`L` ±10 s, `1`–`3` tabs, `/` search, `?` help; paste a link anywhere on the home screen |
+| **Polished UI** | Dark and light themes, the Inter typeface, smooth page transitions, skeleton loading, reduced-motion support |
 
 ## Tech stack
 

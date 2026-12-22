@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Check, Eye, EyeOff, KeyRound, Monitor, Moon, Sun, Trash2 } from "lucide-react";
+import { Check, Download, Eye, EyeOff, KeyRound, Monitor, Moon, Share, Sun, Trash2 } from "lucide-react";
 import type { AppConfig } from "../lib/api";
 import type { Settings, Theme } from "../lib/storage";
 import { LANGUAGES } from "../lib/format";
@@ -13,6 +13,7 @@ type Props = {
   update: (patch: Partial<Settings>) => void;
   historyCount: number;
   onClearHistory: () => void;
+  installer: { canInstall: boolean; install: () => void; installed: boolean; iosHint: boolean };
 };
 
 const THEMES: { id: Theme; label: string; icon: typeof Sun }[] = [
@@ -31,7 +32,7 @@ function Section({ title, children, hint }: { title: string; children: React.Rea
   );
 }
 
-export function SettingsSheet({ open, onClose, config, settings, update, historyCount, onClearHistory }: Props) {
+export function SettingsSheet({ open, onClose, config, settings, update, historyCount, onClearHistory, installer }: Props) {
   const [showKey, setShowKey] = useState(false);
   const model = settings.model || config?.default_model;
 
@@ -58,6 +59,23 @@ export function SettingsSheet({ open, onClose, config, settings, update, history
             })}
           </div>
         </Section>
+
+        {(installer.canInstall || installer.iosHint) && (
+          <Section title="Install VidSum" hint="Open it from your home screen like a native app, full screen and fast.">
+            {installer.canInstall ? (
+              <button
+                onClick={installer.install}
+                className="brand-gradient inline-flex h-10 items-center gap-2 rounded-full px-5 text-sm font-semibold text-white shadow-lg shadow-brand-600/20"
+              >
+                <Download className="size-4" /> Install app
+              </button>
+            ) : (
+              <p className="flex flex-wrap items-center gap-1 text-sm text-zinc-600 dark:text-zinc-300">
+                In Safari, tap <Share className="inline size-4" /> <strong>Share</strong>, then <strong>Add to Home Screen</strong>.
+              </p>
+            )}
+          </Section>
+        )}
 
         <Section title="Output language" hint="Summaries and answers are written in this language, whatever the video's language.">
           <select

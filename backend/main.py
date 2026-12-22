@@ -37,6 +37,8 @@ log = logging.getLogger("vidsum")
 logging.basicConfig(level=logging.INFO)
 
 ERROR_MARKER = "\n\n[[VIDSUM_ERROR]]"
+# Tells the client to discard what it has so far: a model failed mid-answer and another takes over.
+RESET_MARKER = "[[VIDSUM_RESET]]"
 
 # "-latest" aliases always point at Google's current generation, so they don't go stale.
 MODELS = [
@@ -199,11 +201,12 @@ async def stream_text(
 ) -> AsyncIterator[str]:
     """Stream text from the first model in `models` that works.
 
-    Falls back to the next model on overload/quota errors, but only before any text
-    has been sent (you can't silently switch models mid-answer)."""
+    Falls back to the next model on overload/quota/timeout errors. If a model fails after
+    it already sent text, RESET_MARKER tells the client to discard that partial answer
+    and the next model starts over."""
     chain = _order(models)
     last_error: Exception | None = None
-    for candidate in chain:
+    for i, candidate in enumerate(chain):
         started = False
         try:
             stream = await client.aio.models.generate_content_stream(
@@ -221,8 +224,10 @@ async def stream_text(
             retryable = is_retryable(e)
             if retryable:
                 _cooling[candidate] = time.monotonic() + _COOLDOWN_S
-            if started or not retryable:
+            if not retryable or i == len(chain) - 1:
                 break
+            if started:
+                yield RESET_MARKER
     yield ERROR_MARKER + friendly_llm_error(last_error or Exception("unknown error"), watching_video)
 
 

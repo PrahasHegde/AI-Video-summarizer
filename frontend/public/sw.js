@@ -1,6 +1,6 @@
 // Minimal service worker: cache the app shell so it opens instantly and offline.
 // API calls always go to the network.
-const CACHE = "vidsum-v2";
+const CACHE = "vidsum-v3";
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/icon.svg", "/manifest.webmanifest"])));
   self.skipWaiting();

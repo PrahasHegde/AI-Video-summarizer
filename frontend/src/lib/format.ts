@@ -81,3 +81,73 @@ export const LANGUAGES = [
   ["Arabic", "العربية"],
   ["Russian", "Русский"],
 ] as const;
+
+/** Same rules as the backend: watch?v=, youtu.be/, shorts/, embed/, live/, or a bare 11-char id. */
+export function extractVideoId(input: string): string | null {
+  const s = input.trim();
+  if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+  const patterns = [
+    /(?:v=|vi=)([A-Za-z0-9_-]{11})/,
+    /youtu\.be\/([A-Za-z0-9_-]{11})/,
+    /youtube(?:-nocookie)?\.com\/(?:embed|shorts|live|v|e)\/([A-Za-z0-9_-]{11})/,
+  ];
+  for (const p of patterns) {
+    const m = s.match(p);
+    if (m) return m[1];
+  }
+  return null;
+}
+
+export type Moment = { t: number; label: string };
+
+/** One timestamp: 1:23, 01:02:03, and the occasional sloppy 0:1. */
+export const TS = String.raw`(?:\d{1,2}:)?\d{1,2}:\d{1,2}`;
+/** A bracket holding one or more timestamps: [1:23], [1:23 - 2:45], [2:04, 2:36 and 3:10]. */
+export const TS_BRACKET = new RegExp(String.raw`\[((?:\s*${TS}\s*(?:,|-|–|—|and|&)?)+)\](?!\()`, "g");
+const TS_ONE = new RegExp(TS, "g");
+
+/** Timestamps cited in a summary, each labelled with the line it appears on. */
+export function extractMoments(markdown: string, max = 40): Moment[] {
+  const seen = new Set<number>();
+  const out: Moment[] = [];
+  for (const line of markdown.split("\n")) {
+    const stamps = [...line.matchAll(TS_BRACKET)].flatMap((b) => b[1].match(TS_ONE) ?? []);
+    if (!stamps.length) continue;
+    const label = line
+      .replace(TS_BRACKET, "")
+      .replace(/<[^>]+>/g, "")
+      .replace(/[#*_>`]|^\s*[-\d.]+\s/g, "")
+      .replace(/\s+/g, " ")
+      .replace(/^[\s:–—-]+|[\s:–—-]+$/g, "")
+      .trim();
+    for (const s of stamps) {
+      const t = parseTime(s);
+      if (seen.has(t)) continue;
+      seen.add(t);
+      out.push({ t, label: label.length > 90 ? label.slice(0, 88) + "…" : label });
+      if (out.length >= max) return out.sort((a, b) => a.t - b.t);
+    }
+  }
+  return out.sort((a, b) => a.t - b.t);
+}
+
+export function readingTime(text: string): string {
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  return `${Math.max(1, Math.round(words / 230))} min read`;
+}
+
+/** Run a navigation state change with a View Transition where supported (and motion is OK). */
+export function withViewTransition(update: () => void) {
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  if (!doc.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    update();
+    return;
+  }
+  doc.startViewTransition(update);
+}
+
+export function isTypingTarget(el: EventTarget | null): boolean {
+  const t = el as HTMLElement | null;
+  if (!t) return false;
+  return t.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(t.tagName);
+}

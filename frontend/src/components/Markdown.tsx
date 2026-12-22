@@ -5,18 +5,20 @@ import rehypeSanitize from "rehype-sanitize";
 import remarkGfm from "remark-gfm";
 import { Play } from "lucide-react";
 import { usePlayer } from "../lib/player";
-import { parseTime } from "../lib/format";
-
-const TS = String.raw`(?:\d{1,2}:)?\d{1,2}:\d{2}`;
-// [1:23], [1:23 - 2:45], [1:02:03]: not already part of a link.
-const TS_BLOCK = new RegExp(String.raw`\[(${TS})(?:\s*[-–—]\s*(${TS}))?\](?!\()`, "g");
+import { parseTime, TS, TS_BRACKET } from "../lib/format";
 
 /** Turn timestamp citations into special links the renderer can make clickable. */
 export function linkTimestamps(md: string): string {
-  return md.replace(TS_BLOCK, (_m, a: string, b?: string) => {
-    const first = `[${a}](#t=${parseTime(a)})`;
-    return b ? `${first}–[${b}](#t=${parseTime(b)})` : first;
-  });
+  return md.replace(TS_BRACKET, (_m, inner: string) =>
+    inner.replace(new RegExp(TS, "g"), (ts) => `[${normalize(ts)}](#t=${parseTime(ts)})`).trim(),
+  );
+}
+
+/** "0:1" -> "0:01" so labels look right even when the model slips. */
+function normalize(ts: string): string {
+  const parts = ts.split(":");
+  parts[parts.length - 1] = parts[parts.length - 1].padStart(2, "0");
+  return parts.join(":");
 }
 
 function TimeChip({ seconds, label }: { seconds: number; label: string }) {

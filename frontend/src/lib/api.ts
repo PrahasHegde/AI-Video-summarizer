@@ -29,6 +29,7 @@ export type AppConfig = {
 export type ChatMessage = { role: "user" | "assistant"; content: string; error?: boolean };
 
 const ERROR_MARKER = "[[VIDSUM_ERROR]]";
+const RESET_MARKER = "[[VIDSUM_RESET]]";
 
 export class ApiError extends Error {
   constructor(
@@ -122,6 +123,9 @@ export async function streamText(
     const { done, value } = await reader.read();
     if (done) break;
     text += decoder.decode(value, { stream: true });
+    // A model failed mid-answer and the server switched to another: start over.
+    const resetAt = text.lastIndexOf(RESET_MARKER);
+    if (resetAt >= 0) text = text.slice(resetAt + RESET_MARKER.length);
     const errAt = text.indexOf(ERROR_MARKER);
     if (errAt >= 0) {
       const rest = await drain(reader, decoder);
@@ -130,10 +134,18 @@ export async function streamText(
       if (partial) opts.onText(partial);
       throw new ApiError(message || "Generation failed.");
     }
-    opts.onText(text);
+    opts.onText(withoutPartialMarker(text));
   }
   text += decoder.decode();
   return text;
+}
+
+/** Hide the start of a control marker that was split across network chunks. */
+function withoutPartialMarker(text: string): string {
+  const at = text.lastIndexOf("[[");
+  if (at < 0) return text;
+  const tail = text.slice(at);
+  return RESET_MARKER.startsWith(tail) || ERROR_MARKER.startsWith(tail) ? text.slice(0, at) : text;
 }
 
 async function drain(reader: ReadableStreamDefaultReader<Uint8Array>, decoder: TextDecoder) {

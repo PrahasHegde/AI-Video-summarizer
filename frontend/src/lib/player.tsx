@@ -29,21 +29,33 @@ function loadYouTubeApi(): Promise<any> {
 
 export type PlayerApi = {
   seek: (seconds: number) => void;
+  seekBy: (delta: number) => void;
+  togglePlay: () => void;
   currentTime: number;
+  duration: number;
   playing: boolean;
 };
 
-const PlayerContext = createContext<PlayerApi>({ seek: () => {}, currentTime: 0, playing: false });
+const noop = () => {};
+const PlayerContext = createContext<PlayerApi>({
+  seek: noop,
+  seekBy: noop,
+  togglePlay: noop,
+  currentTime: 0,
+  duration: 0,
+  playing: false,
+});
 export const PlayerProvider = PlayerContext.Provider;
 export const usePlayer = () => useContext(PlayerContext);
 
-/** Mounts a YouTube player inside `host` and exposes seek + the current time. */
+/** Mounts a YouTube player inside `hostRef` and exposes playback controls and state. */
 export function useYouTubePlayer(videoId: string) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<any>(null);
+  const readyRef = useRef(false);
   const pendingSeek = useRef<number | null>(null);
-  const [ready, setReady] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
   const [playing, setPlaying] = useState(false);
 
   useEffect(() => {
@@ -52,8 +64,9 @@ export function useYouTubePlayer(videoId: string) {
     if (!host) return;
     const mount = document.createElement("div");
     host.appendChild(mount);
-    setReady(false);
+    readyRef.current = false;
     setCurrentTime(0);
+    setDuration(0);
 
     loadYouTubeApi().then((YT) => {
       if (cancelled) return;
@@ -65,14 +78,23 @@ export function useYouTubePlayer(videoId: string) {
         events: {
           onReady: () => {
             if (cancelled) return;
-            setReady(true);
+            readyRef.current = true;
+            const d = playerRef.current.getDuration?.();
+            if (d) setDuration(d);
             if (pendingSeek.current !== null) {
               playerRef.current.seekTo(pendingSeek.current, true);
               playerRef.current.playVideo();
               pendingSeek.current = null;
             }
           },
-          onStateChange: (e: any) => setPlaying(e.data === 1),
+          onStateChange: (e: any) => {
+            setPlaying(e.data === 1);
+            const p = playerRef.current;
+            const d = p?.getDuration?.();
+            if (d) setDuration(d);
+            const t = p?.getCurrentTime?.();
+            if (typeof t === "number") setCurrentTime(t);
+          },
         },
       });
     });
@@ -89,29 +111,42 @@ export function useYouTubePlayer(videoId: string) {
     };
   }, [videoId]);
 
-  // Poll the playhead while the video plays (the IFrame API has no timeupdate event).
+  // The IFrame API has no timeupdate event, so poll the playhead while playing.
   useEffect(() => {
     if (!playing) return;
     const id = setInterval(() => {
       const t = playerRef.current?.getCurrentTime?.();
       if (typeof t === "number") setCurrentTime(t);
-    }, 500);
+    }, 400);
     return () => clearInterval(id);
   }, [playing]);
 
-  const seek = useCallback(
-    (seconds: number) => {
-      const p = playerRef.current;
-      setCurrentTime(seconds);
-      if (!p || !ready) {
-        pendingSeek.current = seconds;
-        return;
-      }
-      p.seekTo(seconds, true);
-      p.playVideo();
+  const seek = useCallback((seconds: number) => {
+    const p = playerRef.current;
+    const t = Math.max(0, seconds);
+    setCurrentTime(t);
+    if (!p || !readyRef.current) {
+      pendingSeek.current = t;
+      return;
+    }
+    p.seekTo(t, true);
+    p.playVideo();
+  }, []);
+
+  const seekBy = useCallback(
+    (delta: number) => {
+      const now = playerRef.current?.getCurrentTime?.() ?? 0;
+      seek(now + delta);
     },
-    [ready],
+    [seek],
   );
 
-  return { hostRef, seek, currentTime, playing, ready };
+  const togglePlay = useCallback(() => {
+    const p = playerRef.current;
+    if (!p || !readyRef.current) return;
+    if (p.getPlayerState?.() === 1) p.pauseVideo();
+    else p.playVideo();
+  }, []);
+
+  return { hostRef, seek, seekBy, togglePlay, currentTime, duration, playing };
 }
