@@ -147,10 +147,12 @@ async function drain(reader: ReadableStreamDefaultReader<Uint8Array>, decoder: T
 
 /* ------------------------------------------------------ AI transcription -- */
 
-const LINE = /^\s*\[?((?:\d{1,2}:)?\d{1,2}:\d{2})\]?\s*[-–:]?\s*(.+)$/;
+// "[1:23] text", "1:23 - text", "- **[1:23]** text", and the "[83.43] text" form models sometimes emit.
+const LINE_COLON = /^[\s\-*•]*\[?((?:\d{1,2}:)?\d{1,3}:\d{2})\]?\**\s*[-–:]?\s*(.+)$/;
+const LINE_DOT = /^[\s\-*•]*\[((?:\d{1,2}\.)?\d{1,3}\.\d{2})\]\**\s*[-–:]?\s*(.+)$/;
 
 function toSeconds(ts: string) {
-  return ts.split(":").reduce((acc, p) => acc * 60 + Number(p), 0);
+  return ts.split(/[:.]/).reduce((acc, p) => acc * 60 + Number(p), 0);
 }
 
 /** Parse "[m:ss] text" lines (as streamed by /api/transcribe) into segments. */
@@ -159,7 +161,7 @@ export function parseTranscript(text: string, complete: boolean): Segment[] {
   if (!complete) lines.pop(); // the last line may still be streaming
   const segs: Segment[] = [];
   for (const line of lines) {
-    const m = line.match(LINE);
+    const m = line.match(LINE_COLON) ?? line.match(LINE_DOT);
     if (!m) continue;
     const start = toSeconds(m[1]);
     const prev = segs[segs.length - 1];

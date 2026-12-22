@@ -8,6 +8,7 @@ the transcript with every summary or chat request, so any instance can answer.
 from __future__ import annotations
 
 import hmac
+import json
 import logging
 import os
 import time
@@ -47,12 +48,8 @@ MODEL_IDS = {m["id"] for m in MODELS}
 DEFAULT_MODEL = MODELS[0]["id"]
 # Tried in order when the chosen model is overloaded, rate-limited or unavailable.
 FALLBACKS = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash"]
-RETRYABLE = (
-    "429", "503", "500", "504", "resource_exhausted", "unavailable", "overloaded",
-    "high demand", "not found", "timeout", "timed out", "deadline",
-)
 # Watching a whole video is token-heavy: start with the lighter model.
-TRANSCRIBE_MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest"]
+TRANSCRIBE_MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest", "gemini-2.5-flash"]
 
 app = FastAPI(title="VidSum API", version="2.1.0")
 app.add_middleware(
@@ -120,22 +117,63 @@ def check_model(model: str) -> str:
 # Gemini streaming
 # --------------------------------------------------------------------------- #
 
-def friendly_llm_error(e: Exception) -> str:
-    msg = str(e)
-    low = msg.lower()
-    if "api key" in low or "api_key" in low or "401" in msg or "403" in msg:
+def _error_parts(e: Exception) -> tuple[int, str]:
+    """(HTTP status, Google's own message) from a google-genai error, if available."""
+    code = getattr(e, "code", None)
+    reason = str(getattr(e, "message", None) or e)
+    # Google sometimes wraps the real message in a JSON string: {"error": {"message": ...}}
+    if reason.lstrip().startswith("{"):
+        try:
+            reason = json.loads(reason).get("error", {}).get("message") or reason
+        except (ValueError, AttributeError):
+            pass
+    return (code if isinstance(code, int) else 0), reason
+
+
+def _is_model_missing(code: int, low: str) -> bool:
+    return code == 404 and (
+        "no longer available" in low or "is not found for api version" in low or "not supported for" in low
+    )
+
+
+def is_retryable(e: Exception) -> bool:
+    """Worth trying the next model? (overload, quota, timeouts, retired model)"""
+    code, reason = _error_parts(e)
+    low = (reason + " " + str(e)).lower()
+    if code in (429, 500, 503, 504) or _is_model_missing(code, low):
+        return True
+    return any(t in low for t in ("timeout", "timed out", "deadline", "overloaded", "high demand"))
+
+
+def friendly_llm_error(e: Exception, watching_video: bool = False) -> str:
+    code, reason = _error_parts(e)
+    low = (reason + " " + str(e)).lower()
+    short = reason.strip().splitlines()[0][:160] if reason.strip() else ""
+
+    if "api key not valid" in low or "api_key_invalid" in low or code == 401:
         return "The Gemini API key was rejected. Check the key in Settings or on the server."
-    if "429" in msg or "quota" in low or "resource_exhausted" in low:
+    if code == 429 or "resource_exhausted" in low or "quota" in low:
+        if watching_video:
+            return (
+                "This video is too long for your API key's current Gemini limits (watching video uses "
+                "about 100 tokens per second). Try a shorter video, wait a minute, or enable billing "
+                "on your Gemini key."
+            )
         return "Gemini rate limit or quota reached. Wait a minute, or switch to another model in Settings."
-    if "404" in msg and "model" in low:
+    if _is_model_missing(code, low):
         return "That model isn't available for this API key. Pick another model in Settings."
-    if "503" in msg or "overloaded" in low or "unavailable" in low or "high demand" in low:
+    if code in (503, 500) or "overloaded" in low or "high demand" in low:
         return "Gemini is overloaded right now. Try again in a few seconds."
-    if "timeout" in low or "timed out" in low or "deadline" in low:
+    if code == 504 or "timeout" in low or "timed out" in low or "deadline" in low:
         return "Gemini took too long to respond. Please try again."
-    if "video" in low and ("private" in low or "not supported" in low or "invalid" in low):
-        return "Gemini couldn't open this video. It may be private, unlisted or too long."
-    return f"Generation failed: {msg[:300]}"
+    if watching_video and code in (400, 403, 404):
+        return (
+            "Gemini couldn't open this video. It may be private, age-restricted, region-locked, "
+            f"a live stream, or longer than the model supports. (Gemini: {short})"
+        )
+    if code == 403:
+        return f"Gemini refused the request: {short}"
+    return f"Generation failed: {short or str(e)[:200]}"
 
 
 # Models that just reported overload/quota are skipped for a while (per server instance),
@@ -157,6 +195,7 @@ async def stream_text(
     models: list[str],
     contents,
     config: types.GenerateContentConfig,
+    watching_video: bool = False,
 ) -> AsyncIterator[str]:
     """Stream text from the first model in `models` that works.
 
@@ -179,12 +218,12 @@ async def stream_text(
         except Exception as e:
             last_error = e
             log.warning("Model %s failed: %s", candidate, str(e)[:200])
-            retryable = any(t in str(e).lower() for t in RETRYABLE)
+            retryable = is_retryable(e)
             if retryable:
                 _cooling[candidate] = time.monotonic() + _COOLDOWN_S
             if started or not retryable:
                 break
-    yield ERROR_MARKER + friendly_llm_error(last_error or Exception("unknown error"))
+    yield ERROR_MARKER + friendly_llm_error(last_error or Exception("unknown error"), watching_video)
 
 
 def with_fallbacks(model: str) -> list[str]:
@@ -312,7 +351,7 @@ async def transcribe(req: TranscribeRequest, x_gemini_key: str | None = Header(d
         temperature=0.1,
         media_resolution=types.MediaResolution.MEDIA_RESOLUTION_LOW,
     )
-    return text_stream(stream_text(client, TRANSCRIBE_MODELS, contents, config))
+    return text_stream(stream_text(client, TRANSCRIBE_MODELS, contents, config, watching_video=True))
 
 
 @app.post("/api/summarize", dependencies=[Depends(require_access)])
