@@ -1,0 +1,236 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  AlertCircle,
+  BookOpenText,
+  Copy,
+  Download,
+  FileText,
+  GraduationCap,
+  Layers,
+  ListChecks,
+  RefreshCw,
+  Share2,
+  Sparkles,
+  Square,
+  Wand2,
+  type LucideIcon,
+} from "lucide-react";
+import { ApiError, streamText, videoPayload, type StyleInfo, type VideoData } from "../lib/api";
+import type { Settings } from "../lib/storage";
+import { downloadFile, slugify } from "../lib/format";
+import { Markdown } from "./Markdown";
+import { IconButton, Pill, useCopy, useToast } from "./ui";
+
+const ICONS: Record<string, LucideIcon> = {
+  takeaways: Sparkles,
+  chapters: Layers,
+  detailed: FileText,
+  eli5: Wand2,
+  study: GraduationCap,
+  actions: ListChecks,
+};
+
+const DESCRIPTIONS: Record<string, string> = {
+  takeaways: "TL;DR and the key points, with timestamps.",
+  chapters: "The video split into chapters you can jump between.",
+  detailed: "A full article covering everything in the video.",
+  eli5: "The big ideas in plain, simple language.",
+  study: "Concepts, structured notes and a self-quiz.",
+  actions: "Steps, tools and resources you can act on.",
+};
+
+type Props = {
+  video: VideoData;
+  styles: StyleInfo[];
+  settings: Settings;
+  cached: Record<string, string>;
+  onSave: (style: string, text: string) => void;
+};
+
+export function SummaryPanel({ video, styles, settings, cached, onSave }: Props) {
+  const [style, setStyle] = useState("takeaways");
+  const [texts, setTexts] = useState<Record<string, string>>(cached);
+  const [busy, setBusy] = useState<Record<string, boolean>>({});
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const controllers = useRef<Record<string, AbortController>>({});
+  const textsRef = useRef(texts);
+  textsRef.current = texts;
+  const onSaveRef = useRef(onSave);
+  onSaveRef.current = onSave;
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const copy = useCopy();
+  const toast = useToast();
+
+  const generate = useCallback(
+    async (s: string) => {
+      controllers.current[s]?.abort();
+      const ctrl = new AbortController();
+      controllers.current[s] = ctrl;
+      setBusy((b) => ({ ...b, [s]: true }));
+      setErrors((e) => ({ ...e, [s]: "" }));
+      setTexts((t) => ({ ...t, [s]: "" }));
+      try {
+        const final = await streamText(
+          "/api/summarize",
+          { video: videoPayload(video), style: s, model: settings.model, language: settings.language },
+          {
+            signal: ctrl.signal,
+            onText: (text) => setTexts((t) => ({ ...t, [s]: text })),
+          },
+        );
+        if (final.trim()) onSave(s, final);
+      } catch (e) {
+        if ((e as Error).name === "AbortError") return;
+        setErrors((er) => ({ ...er, [s]: e instanceof ApiError ? e.message : "Something went wrong." }));
+      } finally {
+        if (controllers.current[s] === ctrl) {
+          delete controllers.current[s];
+          setBusy((b) => ({ ...b, [s]: false }));
+        }
+      }
+    },
+    [video, settings.model, settings.language, onSave],
+  );
+
+  const stop = (s: string) => {
+    controllers.current[s]?.abort();
+    delete controllers.current[s];
+    setBusy((b) => ({ ...b, [s]: false }));
+    const partial = texts[s];
+    if (partial?.trim()) onSave(s, partial);
+  };
+
+  // Kick off the default summary automatically the first time a video is opened.
+  useEffect(() => {
+    if (settings.autoSummarize && !cached.takeaways) generate("takeaways");
+    const ctrls = controllers.current;
+    return () => {
+      // Leaving mid-stream: keep whatever was generated so far.
+      for (const [s, c] of Object.entries(ctrls)) {
+        c.abort();
+        const partial = textsRef.current[s];
+        if (partial?.trim()) onSaveRef.current(s, partial);
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [video.video_id]);
+
+  const select = (s: string) => {
+    setStyle(s);
+    scrollRef.current?.scrollTo({ top: 0 });
+  };
+
+  const text = texts[style] ?? "";
+  const isBusy = !!busy[style];
+  const error = errors[style];
+  const label = styles.find((s) => s.id === style)?.label ?? "Summary";
+  const Icon = ICONS[style] ?? Sparkles;
+
+  const asMarkdown = () =>
+    `# ${video.title}\n\n_${label} · ${video.author} · https://youtu.be/${video.video_id}_\n\n${text}\n`;
+
+  const share = async () => {
+    try {
+      await navigator.share({ title: video.title, text: `${video.title}\n\n${text}`, url: `https://youtu.be/${video.video_id}` });
+    } catch (e) {
+      if ((e as Error).name !== "AbortError") toast("Sharing isn't available here", "error");
+    }
+  };
+
+  return (
+    <div className="flex h-full min-h-0 flex-col">
+      <div className="no-scrollbar flex shrink-0 gap-2 overflow-x-auto px-4 py-3">
+        {styles.map((s) => {
+          const I = ICONS[s.id] ?? Sparkles;
+          return (
+            <Pill key={s.id} active={style === s.id} onClick={() => select(s.id)}>
+              <I className="size-4" />
+              {s.label}
+              {busy[s.id] && <span className="size-1.5 animate-pulse rounded-full bg-brand-500" />}
+            </Pill>
+          );
+        })}
+      </div>
+
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
+        {error && (
+          <div className="mb-4 flex items-start gap-3 rounded-2xl bg-red-50 p-4 text-sm text-red-700 ring-1 ring-red-200 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-500/20">
+            <AlertCircle className="mt-0.5 size-4 shrink-0" />
+            <div className="flex-1">
+              <p>{error}</p>
+              <button onClick={() => generate(style)} className="mt-2 font-semibold underline underline-offset-2">
+                Try again
+              </button>
+            </div>
+          </div>
+        )}
+
+        {!text && !isBusy && !error && (
+          <div className="flex flex-col items-center py-12 text-center">
+            <div className="brand-gradient flex size-14 items-center justify-center rounded-2xl text-white shadow-lg shadow-brand-600/25">
+              <Icon className="size-7" />
+            </div>
+            <h3 className="mt-4 font-semibold">{label}</h3>
+            <p className="mt-1 max-w-xs text-sm text-zinc-500 dark:text-zinc-400">{DESCRIPTIONS[style]}</p>
+            <button
+              onClick={() => generate(style)}
+              className="brand-gradient mt-5 inline-flex h-11 items-center gap-2 rounded-full px-6 font-semibold text-white shadow-lg shadow-brand-600/25 transition hover:brightness-110 active:scale-[0.98]"
+            >
+              <Sparkles className="size-4" /> Generate
+            </button>
+          </div>
+        )}
+
+        {isBusy && !text && (
+          <div className="space-y-3 py-2" aria-label="Generating">
+            <p className="flex items-center gap-2 text-sm text-zinc-500">
+              <BookOpenText className="size-4 animate-pulse" /> Reading the transcript…
+            </p>
+            {[92, 80, 86, 64, 75, 50].map((w, i) => (
+              <div key={i} className="shimmer h-4 rounded-md bg-zinc-200/70 dark:bg-ink-800" style={{ width: `${w}%` }} />
+            ))}
+          </div>
+        )}
+
+        {text && <Markdown streaming={isBusy}>{text}</Markdown>}
+      </div>
+
+      {text && (
+        <div className="flex shrink-0 items-center gap-1 border-t border-zinc-200 px-3 pt-1.5 pb-[calc(env(safe-area-inset-bottom)+0.375rem)] dark:border-ink-700 lg:pb-1.5">
+          {isBusy ? (
+            <button
+              onClick={() => stop(style)}
+              className="inline-flex h-9 items-center gap-2 rounded-full bg-zinc-200 px-4 text-sm font-medium dark:bg-ink-800"
+            >
+              <Square className="size-3.5 fill-current" /> Stop
+            </button>
+          ) : (
+            <>
+              <IconButton label="Copy" onClick={() => copy(text)}>
+                <Copy className="size-[18px]" />
+              </IconButton>
+              <IconButton
+                label="Download as Markdown"
+                onClick={() => downloadFile(`${slugify(video.title)}-${style}.md`, asMarkdown())}
+              >
+                <Download className="size-[18px]" />
+              </IconButton>
+              {"share" in navigator && (
+                <IconButton label="Share" onClick={share}>
+                  <Share2 className="size-[18px]" />
+                </IconButton>
+              )}
+              <div className="flex-1" />
+              <button
+                onClick={() => generate(style)}
+                className="inline-flex h-9 items-center gap-2 rounded-full px-3 text-sm font-medium text-zinc-600 hover:bg-zinc-200/70 dark:text-zinc-400 dark:hover:bg-white/10"
+              >
+                <RefreshCw className="size-4" /> Regenerate
+              </button>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,7 @@
+.env
+.env.*
+legacy/
+frontend/node_modules/
+frontend/dist/
+**/__pycache__/
+developer_guide.md
