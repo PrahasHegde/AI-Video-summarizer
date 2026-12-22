@@ -24,10 +24,10 @@ const THEMES: { id: Theme; label: string; icon: typeof Sun }[] = [
 
 function Section({ title, children, hint }: { title: string; children: React.ReactNode; hint?: string }) {
   return (
-    <section className="py-4">
-      <h3 className="text-sm font-semibold">{title}</h3>
-      {hint && <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">{hint}</p>}
-      <div className="mt-3">{children}</div>
+    <section className="py-6">
+      <h3 className="text-[15px] font-semibold tracking-tight">{title}</h3>
+      {hint && <p className="mt-1 text-[13px] leading-relaxed text-zinc-500 dark:text-zinc-400">{hint}</p>}
+      <div className="mt-4">{children}</div>
     </section>
   );
 }
@@ -40,18 +40,18 @@ export function SettingsSheet({ open, onClose, config, settings, update, history
     <Sheet open={open} onClose={onClose} title="Settings">
       <div className="divide-y divide-zinc-200 dark:divide-ink-700">
         <Section title="AI model" hint="If a model is busy, VidSum automatically falls back to another one.">
-          <div className="grid gap-2">
+          <div className="grid gap-2.5">
             {config?.models.map((m) => {
               const active = model === m.id;
               return (
                 <button
                   key={m.id}
                   onClick={() => update({ model: m.id })}
-                  className={`flex items-center gap-3 rounded-2xl px-4 py-3 text-left ring-1 transition ${active ? "bg-brand-500/5 ring-2 ring-brand-500" : "ring-zinc-200 hover:bg-zinc-50 dark:ring-ink-700 dark:hover:bg-white/5"}`}
+                  className={`flex items-center gap-3 rounded-2xl px-4 py-3.5 text-left ring-1 transition ${active ? "bg-brand-500/5 ring-2 ring-brand-500" : "ring-zinc-200 hover:bg-zinc-50 dark:ring-ink-700 dark:hover:bg-white/5"}`}
                 >
                   <div className="flex-1">
                     <p className="text-sm font-medium">{m.label}</p>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400">{m.hint}</p>
+                    <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">{m.hint}</p>
                   </div>
                   {active && <Check className="size-5 text-brand-500" />}
                 </button>

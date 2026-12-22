@@ -25,7 +25,7 @@ export function ShortcutsSheet({ open, onClose }: { open: boolean; onClose: () =
     <Sheet open={open} onClose={onClose} title="Keyboard shortcuts">
       <ul className="divide-y divide-zinc-200 dark:divide-ink-700">
         {SHORTCUTS.map(([keys, label]) => (
-          <li key={label} className="flex items-center justify-between py-2.5 text-sm">
+          <li key={label} className="flex items-center justify-between py-3.5 text-sm">
             <span>{label}</span>
             <span className="flex gap-1">
               {keys.map((k) => (

@@ -140,9 +140,11 @@ export function SummaryPanel({ video, styles, settings, cached, onSave, onActive
     }
   };
 
+  const tool = "size-9 text-zinc-500 dark:text-zinc-400";
+
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="no-scrollbar fade-x flex shrink-0 gap-2 overflow-x-auto px-4 py-3">
+      <div className="no-scrollbar fade-x flex shrink-0 gap-2 overflow-x-auto px-5 pt-4 pb-3 sm:px-6 lg:pt-5 xl:px-8">
         {styles.map((s) => {
           const I = ICONS[s.id] ?? Sparkles;
           return (
@@ -155,11 +157,11 @@ export function SummaryPanel({ video, styles, settings, cached, onSave, onActive
         })}
       </div>
 
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-4 pb-6">
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto px-5 pb-12 sm:px-6 xl:px-8">
         {error && (
-          <div className="mb-4 flex items-start gap-3 rounded-2xl bg-red-50 p-4 text-sm text-red-700 ring-1 ring-red-200 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-500/20">
+          <div className="mt-3 mb-6 flex items-start gap-3 rounded-2xl bg-red-50 p-5 text-sm text-red-700 ring-1 ring-red-200 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-500/20">
             <AlertCircle className="mt-0.5 size-4 shrink-0" />
-            <div className="flex-1">
+            <div className="flex-1 leading-relaxed">
               <p>{error}</p>
               <button onClick={() => generate(style)} className="mt-2 font-semibold underline underline-offset-2">
                 Try again
@@ -169,15 +171,15 @@ export function SummaryPanel({ video, styles, settings, cached, onSave, onActive
         )}
 
         {!text && !isBusy && !error && (
-          <div className="flex flex-col items-center py-12 text-center">
-            <div className="brand-gradient flex size-14 items-center justify-center rounded-2xl text-white shadow-lg shadow-brand-600/25">
-              <Icon className="size-7" />
+          <div className="flex flex-col items-center py-16 text-center">
+            <div className="brand-gradient flex size-16 items-center justify-center rounded-3xl text-white shadow-lg shadow-brand-600/25">
+              <Icon className="size-8" />
             </div>
-            <h3 className="mt-4 font-semibold">{label}</h3>
-            <p className="mt-1 max-w-xs text-sm text-zinc-500 dark:text-zinc-400">{DESCRIPTIONS[style]}</p>
+            <h3 className="mt-5 text-lg font-semibold tracking-tight">{label}</h3>
+            <p className="mt-2 max-w-xs text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">{DESCRIPTIONS[style]}</p>
             <button
               onClick={() => generate(style)}
-              className="brand-gradient mt-5 inline-flex h-11 items-center gap-2 rounded-full px-6 font-semibold text-white shadow-lg shadow-brand-600/25 transition hover:brightness-110 active:scale-[0.98]"
+              className="brand-gradient mt-7 inline-flex h-12 items-center gap-2 rounded-full px-7 font-semibold text-white shadow-lg shadow-brand-600/25 transition hover:brightness-110 active:scale-[0.98]"
             >
               <Sparkles className="size-4" /> Generate
             </button>
@@ -185,8 +187,8 @@ export function SummaryPanel({ video, styles, settings, cached, onSave, onActive
         )}
 
         {isBusy && !text && (
-          <div className="space-y-3 py-2" aria-label="Generating">
-            <p className="flex items-center gap-2 text-sm text-zinc-500">
+          <div className="space-y-4 pt-4" aria-label="Generating">
+            <p className="mb-6 flex items-center gap-2 text-sm text-zinc-500">
               <BookOpenText className="size-4 animate-pulse" /> Reading the transcript…
             </p>
             {[92, 80, 86, 64, 75, 50].map((w, i) => (
@@ -196,53 +198,51 @@ export function SummaryPanel({ video, styles, settings, cached, onSave, onActive
         )}
 
         {text && (
-          <>
-            <p className="mb-3 flex items-center gap-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">
-              <Icon className="size-3.5" /> {label}
-              <span aria-hidden>·</span>
-              {isBusy ? "Writing…" : readingTime(text)}
-            </p>
+          <article className="animate-fade-in">
+            {/* Doc header: what this is + its actions, so no footer bar eats screen space. */}
+            <div className="mt-1 mb-5 flex items-center gap-2 border-b border-zinc-200/80 pb-3 dark:border-ink-700/80">
+              <p className="flex min-w-0 flex-1 items-center gap-2 text-[13px] font-medium text-zinc-500 dark:text-zinc-400">
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-brand-500/10 text-brand-600 dark:text-brand-400">
+                  <Icon className="size-3.5" />
+                </span>
+                <span className="truncate">{label}</span>
+                <span aria-hidden className="text-zinc-300 dark:text-zinc-600">•</span>
+                <span className="shrink-0">{isBusy ? "Writing…" : readingTime(text)}</span>
+              </p>
+              {isBusy ? (
+                <button
+                  onClick={() => stop(style)}
+                  className="inline-flex h-9 shrink-0 items-center gap-2 rounded-full bg-zinc-100 px-4 text-sm font-medium ring-1 ring-zinc-200 transition hover:bg-zinc-200 dark:bg-ink-800 dark:ring-ink-700"
+                >
+                  <Square className="size-3 fill-current" /> Stop
+                </button>
+              ) : (
+                <div className="-mr-2 flex shrink-0 items-center">
+                  <IconButton label="Copy" onClick={() => copy(text)} className={tool}>
+                    <Copy className="size-[18px]" />
+                  </IconButton>
+                  <IconButton
+                    label="Download as Markdown"
+                    onClick={() => downloadFile(`${slugify(video.title)}-${style}.md`, asMarkdown())}
+                    className={tool}
+                  >
+                    <Download className="size-[18px]" />
+                  </IconButton>
+                  {"share" in navigator && (
+                    <IconButton label="Share" onClick={share} className={tool}>
+                      <Share2 className="size-[18px]" />
+                    </IconButton>
+                  )}
+                  <IconButton label="Regenerate" onClick={() => generate(style)} className={tool}>
+                    <RefreshCw className="size-[18px]" />
+                  </IconButton>
+                </div>
+              )}
+            </div>
             <Markdown streaming={isBusy}>{text}</Markdown>
-          </>
+          </article>
         )}
       </div>
-
-      {text && (
-        <div className="flex shrink-0 items-center gap-1 border-t border-zinc-200 px-3 py-1.5 dark:border-ink-700">
-          {isBusy ? (
-            <button
-              onClick={() => stop(style)}
-              className="inline-flex h-9 items-center gap-2 rounded-full bg-zinc-200 px-4 text-sm font-medium dark:bg-ink-800"
-            >
-              <Square className="size-3.5 fill-current" /> Stop
-            </button>
-          ) : (
-            <>
-              <IconButton label="Copy" onClick={() => copy(text)}>
-                <Copy className="size-[18px]" />
-              </IconButton>
-              <IconButton
-                label="Download as Markdown"
-                onClick={() => downloadFile(`${slugify(video.title)}-${style}.md`, asMarkdown())}
-              >
-                <Download className="size-[18px]" />
-              </IconButton>
-              {"share" in navigator && (
-                <IconButton label="Share" onClick={share}>
-                  <Share2 className="size-[18px]" />
-                </IconButton>
-              )}
-              <div className="flex-1" />
-              <button
-                onClick={() => generate(style)}
-                className="inline-flex h-9 items-center gap-2 rounded-full px-3 text-sm font-medium text-zinc-600 hover:bg-zinc-200/70 dark:text-zinc-400 dark:hover:bg-white/10"
-              >
-                <RefreshCw className="size-4" /> Regenerate
-              </button>
-            </>
-          )}
-        </div>
-      )}
     </div>
   );
 }

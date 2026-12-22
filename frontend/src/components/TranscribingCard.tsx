@@ -27,12 +27,12 @@ export function TranscribingCard({ note, progress, error, onRetry }: Props) {
       <div className="brand-gradient relative flex size-14 items-center justify-center rounded-2xl text-white shadow-lg shadow-brand-600/25">
         <Eye className="size-7 animate-pulse" />
       </div>
-      <h3 className="mt-4 font-semibold">Gemini is watching the video</h3>
-      <p className="mt-1 max-w-sm text-sm text-zinc-500 dark:text-zinc-400">
+      <h3 className="mt-5 text-lg font-semibold tracking-tight">Gemini is watching the video</h3>
+      <p className="mt-2 max-w-sm text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
         {note ? `${note} ` : ""}VidSum is writing a transcript with AI instead. Long videos can take a minute or two;
         this only happens once per video.
       </p>
-      <div className="mt-5 h-1.5 w-48 overflow-hidden rounded-full bg-zinc-200 dark:bg-ink-800">
+      <div className="mt-7 h-1.5 w-48 overflow-hidden rounded-full bg-zinc-200 dark:bg-ink-800">
         <div className="brand-gradient h-full w-1/3 animate-[loading_1.1s_ease-in-out_infinite]" />
       </div>
       <p className="mt-2 text-xs text-zinc-500 tabular-nums">

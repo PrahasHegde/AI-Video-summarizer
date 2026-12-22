@@ -133,22 +133,22 @@ export function ChatPanel({ video, settings, initial, onSave, onInputFocus, onIn
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div ref={scrollRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto px-4 pt-3 pb-4">
+      <div ref={scrollRef} onScroll={onScroll} className="min-h-0 flex-1 overflow-y-auto px-5 pt-5 pb-6 sm:px-6 xl:px-8">
         {messages.length === 0 ? (
-          <div className="flex flex-col items-center pt-6 pb-4 text-center">
-            <div className="flex size-12 items-center justify-center rounded-2xl bg-brand-500/10 text-brand-500">
-              <MessageSquareText className="size-6" />
+          <div className="flex flex-col items-center pt-10 pb-6 text-center">
+            <div className="flex size-16 items-center justify-center rounded-3xl bg-brand-500/10 text-brand-500">
+              <MessageSquareText className="size-7" />
             </div>
-            <h3 className="mt-3 font-semibold">Ask anything about this video</h3>
-            <p className="mt-1 max-w-xs text-sm text-zinc-500 dark:text-zinc-400">
+            <h3 className="mt-5 text-lg font-semibold tracking-tight">Ask anything about this video</h3>
+            <p className="mt-2 max-w-xs text-sm leading-relaxed text-zinc-500 dark:text-zinc-400">
               Answers come from the transcript and link to the exact moment.
             </p>
-            <div className="mt-5 flex flex-wrap justify-center gap-2">
+            <div className="mt-8 flex w-full max-w-md flex-col gap-2.5">
               {SUGGESTIONS.map((s) => (
                 <button
                   key={s}
                   onClick={() => send(s)}
-                  className="rounded-2xl bg-white px-3.5 py-2 text-left text-sm text-zinc-700 ring-1 ring-zinc-200 transition hover:bg-zinc-100 active:scale-[0.98] dark:bg-ink-850 dark:text-zinc-300 dark:ring-ink-700 dark:hover:bg-ink-800"
+                  className="rounded-2xl bg-white px-4 py-3 text-left text-sm text-zinc-700 shadow-sm shadow-zinc-900/[0.02] ring-1 ring-zinc-200 transition hover:bg-zinc-100 active:scale-[0.98] dark:bg-ink-850 dark:text-zinc-300 dark:ring-ink-700 dark:hover:bg-ink-800"
                 >
                   {s}
                 </button>
@@ -156,7 +156,7 @@ export function ChatPanel({ video, settings, initial, onSave, onInputFocus, onIn
             </div>
           </div>
         ) : (
-          <div className="space-y-5">
+          <div className="space-y-8">
             <div className="flex justify-end">
               <button
                 onClick={clear}
@@ -170,7 +170,7 @@ export function ChatPanel({ video, settings, initial, onSave, onInputFocus, onIn
               if (m.role === "user")
                 return (
                   <div key={i} className="flex justify-end">
-                    <div className="max-w-[85%] rounded-3xl rounded-br-lg bg-zinc-900 px-4 py-2.5 text-[15px] whitespace-pre-wrap text-white dark:bg-white dark:text-zinc-900">
+                    <div className="max-w-[85%] rounded-3xl rounded-br-lg bg-zinc-900 px-5 py-3 text-[15px] leading-relaxed whitespace-pre-wrap text-white dark:bg-white dark:text-zinc-900">
                       {m.content}
                     </div>
                   </div>
@@ -179,7 +179,7 @@ export function ChatPanel({ video, settings, initial, onSave, onInputFocus, onIn
                 return (
                   <div
                     key={i}
-                    className="flex items-start gap-2 rounded-2xl bg-red-50 p-3 text-sm text-red-700 ring-1 ring-red-200 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-500/20"
+                    className="flex items-start gap-3 rounded-2xl bg-red-50 p-4 text-sm text-red-700 ring-1 ring-red-200 dark:bg-red-500/10 dark:text-red-300 dark:ring-red-500/20"
                   >
                     <AlertCircle className="mt-0.5 size-4 shrink-0" />
                     <div className="flex-1">{m.content}</div>
@@ -208,7 +208,7 @@ export function ChatPanel({ video, settings, initial, onSave, onInputFocus, onIn
                     </div>
                   )}
                   {m.content && !(busy && last) && (
-                    <div className="mt-1 -ml-2 flex opacity-70 transition group-hover:opacity-100">
+                    <div className="mt-2 -ml-2 flex opacity-70 transition group-hover:opacity-100">
                       <IconButton label="Copy answer" onClick={() => copy(m.content)} className="size-8">
                         <Copy className="size-4" />
                       </IconButton>
@@ -220,12 +220,12 @@ export function ChatPanel({ video, settings, initial, onSave, onInputFocus, onIn
                     </div>
                   )}
                   {last && m.content && !busy && (
-                    <div className="no-scrollbar -mx-4 mt-2 flex gap-2 overflow-x-auto px-4">
+                    <div className="no-scrollbar -mx-5 mt-3 flex gap-2 overflow-x-auto px-5 sm:-mx-6 sm:px-6 xl:-mx-8 xl:px-8">
                       {FOLLOW_UPS.map((f) => (
                         <button
                           key={f}
                           onClick={() => send(f)}
-                          className="shrink-0 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-zinc-600 ring-1 ring-zinc-200 transition hover:bg-zinc-100 active:scale-95 dark:bg-ink-850 dark:text-zinc-300 dark:ring-ink-700 dark:hover:bg-ink-800"
+                          className="shrink-0 rounded-full bg-white px-3.5 py-2 text-xs font-medium text-zinc-600 ring-1 ring-zinc-200 transition hover:bg-zinc-100 active:scale-95 dark:bg-ink-850 dark:text-zinc-300 dark:ring-ink-700 dark:hover:bg-ink-800"
                         >
                           {f}
                         </button>
@@ -241,9 +241,9 @@ export function ChatPanel({ video, settings, initial, onSave, onInputFocus, onIn
 
       <form
         onSubmit={onSubmit}
-        className="shrink-0 border-t border-zinc-200 bg-zinc-50/95 px-3 py-3 backdrop-blur dark:border-ink-700 dark:bg-ink-950/95 lg:bg-transparent lg:dark:bg-transparent"
+        className="shrink-0 border-t border-zinc-200 bg-zinc-50/95 px-4 py-3 backdrop-blur sm:px-5 dark:border-ink-700 dark:bg-ink-950/95 lg:border-0 lg:bg-transparent lg:px-6 lg:pt-2 lg:pb-6 lg:dark:bg-transparent xl:px-8"
       >
-        <div className="flex items-end gap-2 rounded-3xl bg-white p-1.5 pl-4 ring-1 ring-zinc-200 transition focus-within:ring-2 focus-within:ring-brand-500/60 dark:bg-ink-900 dark:ring-ink-700">
+        <div className="flex items-end gap-2 rounded-3xl bg-white p-1.5 pl-5 shadow-sm shadow-zinc-900/[0.03] ring-1 ring-zinc-200 transition focus-within:ring-2 focus-within:ring-brand-500/60 dark:bg-ink-900 dark:ring-ink-700">
           <textarea
             ref={inputRef}
             value={input}

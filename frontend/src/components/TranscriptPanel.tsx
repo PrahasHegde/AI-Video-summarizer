@@ -72,8 +72,8 @@ export function TranscriptPanel({ video, transcribing = false }: { video: VideoD
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex shrink-0 items-center gap-1 px-4 py-3">
-        <label className="flex h-10 min-w-0 flex-1 items-center gap-2 rounded-full bg-white px-3.5 ring-1 ring-zinc-200 focus-within:ring-2 focus-within:ring-brand-500/60 dark:bg-ink-850 dark:ring-ink-700">
+      <div className="flex shrink-0 items-center gap-1.5 px-5 pt-4 pb-3 sm:px-6 lg:pt-5">
+        <label className="mr-1 flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-white px-4 ring-1 ring-zinc-200 focus-within:ring-2 focus-within:ring-brand-500/60 dark:bg-ink-850 dark:ring-ink-700">
           <Search className="size-4 shrink-0 text-zinc-400" />
           <input
             value={query}
@@ -106,9 +106,9 @@ export function TranscriptPanel({ video, transcribing = false }: { video: VideoD
         </IconButton>
       </div>
 
-      <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-y-auto px-2 pb-8">
+      <div ref={scrollRef} className="relative min-h-0 flex-1 overflow-y-auto px-3 pb-10 sm:px-4">
         {transcribing && (
-          <p className="mx-2 mb-2 flex items-center gap-2 rounded-xl bg-brand-500/10 px-3 py-2 text-xs font-medium text-brand-600 dark:text-brand-400">
+          <p className="mx-2 mb-3 flex items-center gap-2 rounded-xl bg-brand-500/10 px-4 py-2.5 text-xs font-medium text-brand-600 dark:text-brand-400">
             <span className="size-1.5 animate-pulse rounded-full bg-brand-500" />
             Gemini is transcribing this video. Lines appear as they're written.
           </p>
@@ -121,7 +121,7 @@ export function TranscriptPanel({ video, transcribing = false }: { video: VideoD
               key={i}
               ref={active ? activeRef : undefined}
               onClick={() => seek(b.start)}
-              className={`flex w-full gap-3 rounded-xl px-2 py-2 text-left transition ${active ? "bg-brand-500/10" : "hover:bg-zinc-100 dark:hover:bg-white/5"}`}
+              className={`flex w-full gap-4 rounded-2xl px-3 py-3 text-left transition ${active ? "bg-brand-500/10" : "hover:bg-zinc-100 dark:hover:bg-white/5"}`}
             >
               <span
                 className={`mt-0.5 w-12 shrink-0 font-mono text-xs font-semibold tabular-nums ${active ? "text-brand-600 dark:text-brand-400" : "text-zinc-400"}`}

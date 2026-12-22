@@ -60,7 +60,7 @@ type Props = { children: string; streaming?: boolean; className?: string };
 export const Markdown = memo(function Markdown({ children, streaming, className = "" }: Props) {
   return (
     <div
-      className={`md prose prose-zinc max-w-none dark:prose-invert prose-headings:scroll-mt-4 prose-headings:font-semibold prose-headings:tracking-tight prose-h2:mt-7 prose-h2:text-lg prose-h3:mt-5 prose-h3:text-base prose-p:leading-relaxed prose-a:text-brand-600 dark:prose-a:text-brand-400 prose-li:my-1 prose-blockquote:border-brand-500/60 prose-blockquote:font-normal prose-blockquote:not-italic prose-strong:font-semibold prose-code:before:content-none prose-code:after:content-none ${streaming ? "streaming" : ""} ${className}`}
+      className={`md prose prose-zinc max-w-none dark:prose-invert prose-headings:scroll-mt-4 prose-headings:font-semibold prose-headings:tracking-tight prose-h1:text-xl prose-h2:mt-10 prose-h2:mb-4 prose-h2:text-lg prose-h3:mt-8 prose-h3:mb-3 prose-h3:text-base prose-p:leading-[1.75] prose-p:text-zinc-700 dark:prose-p:text-zinc-300 prose-ul:my-5 prose-ol:my-5 prose-li:leading-[1.7] prose-li:text-zinc-700 dark:prose-li:text-zinc-300 prose-hr:my-10 prose-table:text-sm prose-a:text-brand-600 dark:prose-a:text-brand-400 prose-li:my-2 prose-li:marker:text-zinc-400 prose-blockquote:border-brand-500/60 prose-blockquote:font-normal prose-blockquote:not-italic prose-strong:font-semibold prose-code:before:content-none prose-code:after:content-none ${streaming ? "streaming" : ""} ${className}`}
     >
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}

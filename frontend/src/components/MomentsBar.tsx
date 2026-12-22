@@ -12,7 +12,7 @@ export function MomentsBar({ moments }: { moments: Moment[] }) {
   const [hover, setHover] = useState<{ x: number; t: number } | null>(null);
   const [active, setActive] = useState<Moment | null>(null);
 
-  if (!duration) return <div className="h-11" aria-hidden />;
+  if (!duration) return <div className="h-12 lg:h-11" aria-hidden />;
 
   const pct = (t: number) => `${Math.min(100, Math.max(0, (t / duration) * 100))}%`;
   const timeAt = (clientX: number) => {
@@ -30,7 +30,7 @@ export function MomentsBar({ moments }: { moments: Moment[] }) {
   const shown = active ?? current;
 
   return (
-    <div className="px-4 pt-2 pb-1 lg:px-1">
+    <div className="px-5 pt-3 pb-1 lg:px-1 lg:pt-4">
       <div className="flex items-center gap-3">
         <div
           ref={trackRef}

@@ -98,26 +98,26 @@ export function Home({ error, history, onSubmit, onOpen, onRemove }: Props) {
 
   return (
     <div className="glow flex min-h-full flex-col">
-      <div className="mx-auto w-full max-w-3xl flex-1 px-4 pt-8 pb-12 sm:pt-16">
+      <div className="mx-auto w-full max-w-4xl flex-1 px-5 pt-12 pb-16 sm:px-8 sm:pt-24 lg:pt-28">
         <div className="animate-slide-up text-center">
-          <div className="mx-auto mb-5 inline-flex items-center gap-2 rounded-full bg-white/70 px-3 py-1 text-xs font-medium text-zinc-600 ring-1 ring-zinc-200 backdrop-blur dark:bg-white/5 dark:text-zinc-400 dark:ring-white/10">
+          <div className="mx-auto mb-7 inline-flex items-center gap-2 rounded-full bg-white/70 px-3.5 py-1.5 text-xs font-medium text-zinc-600 ring-1 ring-zinc-200 backdrop-blur dark:bg-white/5 dark:text-zinc-400 dark:ring-white/10">
             <span className="relative flex size-1.5">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-emerald-400 opacity-75" />
               <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
             </span>
             AI video summaries, powered by Gemini
           </div>
-          <h1 className="text-[2.25rem] leading-[1.05] font-bold tracking-tight text-balance sm:text-6xl">
+          <h1 className="text-[2.6rem] leading-[1.05] font-bold tracking-tight text-balance sm:text-6xl lg:text-7xl">
             Watch less. <span className="text-brand-gradient">Know more.</span>
           </h1>
-          <p className="mx-auto mt-4 max-w-xl text-base text-pretty text-zinc-600 sm:text-lg dark:text-zinc-400">
+          <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-pretty text-zinc-600 sm:text-lg dark:text-zinc-400">
             Paste a YouTube link for an instant summary, then chat with the video and jump straight to the moments that matter.
           </p>
         </div>
 
-        <form onSubmit={submit} className="mt-8 animate-slide-up [animation-delay:60ms]">
+        <form onSubmit={submit} className="mx-auto mt-10 max-w-2xl animate-slide-up [animation-delay:60ms] sm:mt-12">
           <div className="flex flex-col gap-2 rounded-3xl bg-white p-2 shadow-xl shadow-zinc-900/5 ring-1 ring-zinc-200 transition focus-within:shadow-brand-500/10 focus-within:ring-2 focus-within:ring-brand-500/60 sm:flex-row sm:items-center sm:rounded-full dark:bg-ink-900 dark:shadow-black/30 dark:ring-ink-700">
-            <div className="flex min-w-0 flex-1 items-center gap-2 pl-3">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5 pl-3 sm:pl-4">
               <Link2 className="size-5 shrink-0 text-zinc-400" />
               <input
                 ref={inputRef}
@@ -130,7 +130,7 @@ export function Home({ error, history, onSubmit, onOpen, onRemove }: Props) {
                 spellCheck={false}
                 enterKeyHint="go"
                 aria-label="YouTube video link"
-                className="h-12 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-zinc-400"
+                className="h-12 min-w-0 flex-1 bg-transparent text-base sm:h-14 outline-none placeholder:text-zinc-400"
               />
               {url ? (
                 <button
@@ -159,7 +159,7 @@ export function Home({ error, history, onSubmit, onOpen, onRemove }: Props) {
             <button
               type="submit"
               disabled={!url.trim()}
-              className="brand-gradient inline-flex h-12 items-center justify-center gap-2 rounded-2xl px-6 font-semibold text-white shadow-lg shadow-brand-600/25 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50 disabled:shadow-none sm:rounded-full"
+              className="brand-gradient inline-flex h-12 items-center justify-center gap-2 rounded-2xl px-7 font-semibold text-white shadow-lg shadow-brand-600/25 transition hover:brightness-110 active:scale-[0.98] disabled:opacity-50 disabled:shadow-none sm:rounded-full"
             >
               Summarize <ArrowRight className="size-5" />
             </button>
@@ -171,15 +171,15 @@ export function Home({ error, history, onSubmit, onOpen, onRemove }: Props) {
             </div>
           )}
           {finePointer && (
-            <p className="mt-3 hidden items-center justify-center gap-1.5 text-xs text-zinc-500 sm:flex">
+            <p className="mt-4 hidden items-center justify-center gap-1.5 text-xs text-zinc-500 sm:flex">
               Tip: paste a link anywhere on this page, or press <Kbd>/</Kbd> to focus.
             </p>
           )}
         </form>
 
         {history.length > 0 ? (
-          <section className="mt-12 animate-slide-up [animation-delay:120ms]" aria-labelledby="recent">
-            <div className="mb-3 flex items-center gap-3">
+          <section className="mx-auto mt-16 max-w-3xl animate-slide-up [animation-delay:120ms] sm:mt-20" aria-labelledby="recent">
+            <div className="mb-5 flex items-center gap-3">
               <h2 id="recent" className="flex items-center gap-2 text-sm font-semibold text-zinc-500 dark:text-zinc-400">
                 <Clock3 className="size-4" /> Recent
               </h2>
@@ -199,7 +199,7 @@ export function Home({ error, history, onSubmit, onOpen, onRemove }: Props) {
             {filtered.length === 0 ? (
               <p className="py-8 text-center text-sm text-zinc-500">Nothing matches “{query}”.</p>
             ) : (
-              <ul className="grid gap-3 sm:grid-cols-2">
+              <ul className="grid gap-4 sm:grid-cols-2">
                 {filtered.map((h) => {
                   const nSummaries = Object.keys(h.summaries ?? {}).length;
                   const nChat = (h.chat ?? []).filter((m) => m.role === "user").length;
@@ -208,9 +208,9 @@ export function Home({ error, history, onSubmit, onOpen, onRemove }: Props) {
                       <button
                         type="button"
                         onClick={() => onOpen(h)}
-                        className="flex w-full items-center gap-3 rounded-2xl bg-white p-2 text-left ring-1 ring-zinc-200 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-zinc-900/5 hover:ring-zinc-300 active:scale-[0.99] dark:bg-ink-900 dark:ring-ink-700 dark:hover:ring-zinc-600"
+                        className="flex w-full items-center gap-4 rounded-2xl bg-white p-3 text-left ring-1 ring-zinc-200 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-zinc-900/5 hover:ring-zinc-300 active:scale-[0.99] dark:bg-ink-900 dark:ring-ink-700 dark:hover:ring-zinc-600"
                       >
-                        <div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-xl bg-zinc-200 dark:bg-ink-800">
+                        <div className="relative aspect-video w-28 shrink-0 sm:w-32 overflow-hidden rounded-xl bg-zinc-200 dark:bg-ink-800">
                           <img src={h.thumbnail} alt="" loading="lazy" className="size-full object-cover transition group-hover:scale-105" />
                           {h.duration > 0 && (
                             <span className="absolute right-1 bottom-1 rounded bg-black/75 px-1 text-[10px] font-medium text-white">
@@ -220,13 +220,13 @@ export function Home({ error, history, onSubmit, onOpen, onRemove }: Props) {
                         </div>
                         <div className="min-w-0 flex-1 pr-8">
                           <p className="line-clamp-2 text-sm leading-snug font-medium">{h.title}</p>
-                          <p className="mt-1 truncate text-xs text-zinc-500">
+                          <p className="mt-1.5 truncate text-xs text-zinc-500">
                             {h.author}
                             {h.author && " · "}
                             {timeAgo(h.savedAt)}
                           </p>
                           {(nSummaries > 0 || nChat > 0) && (
-                            <div className="mt-1.5 flex gap-1.5">
+                            <div className="mt-2 flex gap-1.5">
                               {nSummaries > 0 && (
                                 <span className="inline-flex items-center gap-1 rounded-full bg-brand-500/10 px-2 py-0.5 text-[10px] font-semibold text-brand-600 dark:text-brand-400">
                                   <Sparkles className="size-3" /> {nSummaries}
@@ -245,7 +245,7 @@ export function Home({ error, history, onSubmit, onOpen, onRemove }: Props) {
                         type="button"
                         aria-label={`Remove ${h.title} from history`}
                         onClick={() => onRemove(h.video_id)}
-                        className="absolute top-2 right-2 rounded-full p-2 text-zinc-400 transition hover:bg-zinc-100 hover:text-red-500 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100 dark:hover:bg-white/10"
+                        className="absolute top-2.5 right-2.5 rounded-full p-2 text-zinc-400 transition hover:bg-zinc-100 hover:text-red-500 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100 dark:hover:bg-white/10"
                       >
                         <Trash2 className="size-4" />
                       </button>
@@ -257,36 +257,39 @@ export function Home({ error, history, onSubmit, onOpen, onRemove }: Props) {
           </section>
         ) : (
           <>
-            <section className="mt-14 animate-slide-up [animation-delay:120ms]" aria-label="How it works">
-              <ol className="grid gap-3 sm:grid-cols-3">
+            <section className="mt-20 animate-slide-up [animation-delay:120ms] sm:mt-24" aria-labelledby="how">
+              <h2 id="how" className="mb-8 text-center text-xs font-semibold tracking-[0.14em] text-zinc-500 uppercase">
+                How it works
+              </h2>
+              <ol className="grid gap-6 sm:grid-cols-3 sm:gap-8">
                 {STEPS.map((s, i) => (
-                  <li key={s.title} className="flex items-start gap-3 sm:flex-col sm:items-center sm:text-center">
-                    <span className="brand-gradient flex size-10 shrink-0 items-center justify-center rounded-xl text-white shadow-lg shadow-brand-600/20">
+                  <li key={s.title} className="flex items-start gap-4 sm:flex-col sm:items-center sm:text-center">
+                    <span className="brand-gradient flex size-12 shrink-0 items-center justify-center rounded-2xl text-white shadow-lg shadow-brand-600/20">
                       <s.icon className="size-5" />
                     </span>
                     <div>
-                      <h3 className="text-sm font-semibold">
+                      <h3 className="text-[15px] font-semibold">
                         <span className="text-zinc-400">{i + 1}.</span> {s.title}
                       </h3>
-                      <p className="mt-0.5 text-sm text-zinc-600 dark:text-zinc-400">{s.text}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{s.text}</p>
                     </div>
                   </li>
                 ))}
               </ol>
             </section>
-            <section className="mt-10 grid animate-slide-up gap-3 [animation-delay:180ms] sm:grid-cols-3">
+            <section className="mt-16 grid animate-slide-up gap-4 [animation-delay:180ms] sm:mt-20 sm:grid-cols-3 sm:gap-5">
               {FEATURES.map((f) => (
-                <div key={f.title} className="rounded-2xl bg-white/70 p-4 ring-1 ring-zinc-200 backdrop-blur dark:bg-white/[0.03] dark:ring-white/10">
-                  <f.icon className="size-5 text-brand-500" />
-                  <h3 className="mt-3 text-sm font-semibold">{f.title}</h3>
-                  <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{f.text}</p>
+                <div key={f.title} className="rounded-3xl bg-white/70 p-6 ring-1 ring-zinc-200 backdrop-blur dark:bg-white/[0.03] dark:ring-white/10">
+                  <span className="flex size-10 items-center justify-center rounded-xl bg-brand-500/10"><f.icon className="size-5 text-brand-500" /></span>
+                  <h3 className="mt-4 text-[15px] font-semibold">{f.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">{f.text}</p>
                 </div>
               ))}
             </section>
           </>
         )}
       </div>
-      <footer className="px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] text-center text-xs text-zinc-500">
+      <footer className="mx-auto w-full max-w-4xl border-t border-zinc-200/70 px-5 pt-6 pb-[calc(env(safe-area-inset-bottom)+1.75rem)] text-center text-xs text-zinc-500 sm:px-8 dark:border-white/5">
         Summaries are AI-generated and can contain mistakes. Check important details against the video.
       </footer>
     </div>

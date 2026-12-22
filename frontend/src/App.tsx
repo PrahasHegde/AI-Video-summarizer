@@ -210,7 +210,7 @@ export default function App() {
       )}
 
       <header className="pt-safe z-30 shrink-0 bg-zinc-50/80 backdrop-blur-xl dark:bg-ink-950/80">
-        <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-1 px-2 sm:px-4 lg:px-6">
+        <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-1.5 px-2 sm:h-16 sm:px-6 lg:px-10">
           {current && (
             <IconButton label="Back" onClick={goHome}>
               <ArrowLeft className="size-5" />
@@ -218,13 +218,13 @@ export default function App() {
           )}
           <button
             onClick={current ? goHome : undefined}
-            className={`px-1.5 ${current ? "hidden lg:block" : ""}`}
+            className={`px-2 ${current ? "hidden lg:block" : ""}`}
             aria-label="VidSum home"
           >
             <Logo />
           </button>
           {current && (
-            <p className="min-w-0 flex-1 truncate px-1 text-[15px] font-semibold tracking-tight lg:hidden">
+            <p className="min-w-0 flex-1 truncate px-1.5 text-[15px] font-semibold tracking-tight lg:hidden">
               {headerTitle || <span className="shimmer inline-block h-4 w-40 rounded bg-zinc-200 align-middle dark:bg-ink-800" />}
             </p>
           )}
@@ -232,7 +232,7 @@ export default function App() {
           {installer.canInstall && (
             <button
               onClick={installer.install}
-              className="mr-1 hidden h-9 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-zinc-700 ring-1 ring-zinc-200 transition hover:bg-zinc-100 sm:inline-flex dark:text-zinc-200 dark:ring-ink-700 dark:hover:bg-white/10"
+              className="mr-2 hidden h-9 items-center gap-2 rounded-full px-4 text-sm font-medium text-zinc-700 ring-1 ring-zinc-200 transition hover:bg-zinc-100 sm:inline-flex dark:text-zinc-200 dark:ring-ink-700 dark:hover:bg-white/10"
             >
               <Download className="size-4" /> Install app
             </button>
@@ -244,14 +244,14 @@ export default function App() {
       </header>
 
       {!online && (
-        <div className="flex shrink-0 animate-fade-in items-center justify-center gap-2 bg-zinc-900 px-4 py-1.5 text-xs font-medium text-white dark:bg-white dark:text-zinc-900" role="status">
+        <div className="flex shrink-0 animate-fade-in items-center justify-center gap-2 bg-zinc-900 px-5 py-2 text-xs font-medium text-white dark:bg-white dark:text-zinc-900" role="status">
           <WifiOff className="size-3.5" /> You're offline. Saved summaries still open; new ones need a connection.
         </div>
       )}
 
       {!locked && (configError || needsKey) && (
-        <div className="mx-auto mb-2 flex w-full max-w-3xl shrink-0 items-start gap-2 px-4">
-          <div className="flex w-full items-start gap-2 rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-200 dark:ring-amber-500/20">
+        <div className="mx-auto mt-2 mb-4 flex w-full max-w-3xl shrink-0 items-start gap-2 px-5">
+          <div className="flex w-full items-start gap-3 rounded-2xl bg-amber-50 px-5 py-3.5 text-sm text-amber-800 ring-1 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-200 dark:ring-amber-500/20">
             <AlertTriangle className="mt-0.5 size-4 shrink-0" />
             {configError ? (
               <span>Can't reach the VidSum server. Check your connection, then reload this page.</span>

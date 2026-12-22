@@ -83,7 +83,7 @@ export function Pill({
     <button
       type="button"
       onClick={onClick}
-      className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition active:scale-[0.97] ${
+      className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-medium whitespace-nowrap transition active:scale-[0.97] ${
         active
           ? "bg-zinc-900 text-white shadow-sm dark:bg-white dark:text-zinc-900"
           : "bg-white text-zinc-700 ring-1 ring-zinc-200 hover:bg-zinc-100 dark:bg-ink-850 dark:text-zinc-300 dark:ring-ink-700 dark:hover:bg-ink-800"
@@ -124,15 +124,15 @@ export function Sheet({
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={title}>
       <div className="absolute inset-0 animate-fade-in bg-black/50 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative flex max-h-[90dvh] w-full animate-slide-up flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-w-lg sm:rounded-3xl dark:bg-ink-900 dark:ring-1 dark:ring-ink-700">
+      <div className="relative flex max-h-[90dvh] w-full animate-slide-up flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:max-w-xl sm:rounded-[28px] dark:bg-ink-900 dark:ring-1 dark:ring-ink-700">
         <div className="mx-auto mt-2.5 h-1.5 w-10 rounded-full bg-zinc-300 sm:hidden dark:bg-ink-700" />
-        <div className="flex items-center justify-between px-5 pt-3 pb-2 sm:pt-5">
+        <div className="flex items-center justify-between px-6 pt-4 pb-3 sm:px-7 sm:pt-6">
           <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
           <IconButton label="Close" onClick={onClose}>
             <X className="size-5" />
           </IconButton>
         </div>
-        <div className="overflow-y-auto px-5 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]">{children}</div>
+        <div className="overflow-y-auto px-6 pb-[calc(env(safe-area-inset-bottom)+2rem)] sm:px-7">{children}</div>
       </div>
     </div>
   );
